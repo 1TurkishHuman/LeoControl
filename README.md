@@ -384,7 +384,7 @@ Uygulama sunucu bilgisayarda çalışırken aynı ağa bağlı diğer bilgisayar
 **Yönetici PowerShell**'de:
 
 ```powershell
-cd LeoControlWeb
+cd LeoControl
 .\scripts\open-firewall.ps1
 ```
 
@@ -594,7 +594,7 @@ Daha ayrıntılı bilgiler için `docs/` klasöründeki dosyaları inceleyebilir
 ## Proje Yapısı
 
 ```
-LeoControlWeb/
+LeoControl/
 ├── backend/            FastAPI (app/, migrations/, tests/, scripts/)
 ├── frontend/           React + TypeScript (src/, dist/, public/)
 ├── backups/            pg_dump yedekleri
