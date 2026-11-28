@@ -1,54 +1,310 @@
-# LeoControl — Fabrika Üretim Takip ve Yönetim Sistemi
+# LeoControl
+### Fabrika Üretim Takip Sistemi
 
-Yerel ağda (LAN) çalışan, internet gerektirmeyen üretim takip uygulaması.
-Python/FastAPI + React + PostgreSQL.
+LeoControl, fabrika üretim süreçlerinin takip edilmesi, üretim kayıtlarının yönetilmesi ve raporlanması için geliştirilmiş web tabanlı bir uygulamadır.
 
-> **Durum: Kullanıma hazır.** Aşama 1–5 tamamlandı. 44/44 backend testi geçiyor,
-> tüm kullanıcı akışları gerçek tarayıcıda doğrulandı.
+Uygulama yerel ağ (LAN) üzerinde çalışacak şekilde tasarlanmıştır. İnternet bağlantısı olmadan da şirket ağı içerisinde kullanılabilir.
+
+## İçindekiler
+
+- [Özellikler](#özellikler)
+- [Teknik Altyapı](#teknik-altyapı)
+- [Sistem Mimarisi](#sistem-mimarisi)
+- [Kurulum](#kurulum)
+  - [Yöntem 1: Docker ile Kurulum (Önerilen)](#yöntem-1-docker-ile-kurulum-önerilen)
+  - [Yöntem 2: Manuel Kurulum](#yöntem-2-manuel-kurulum)
+- [Günlük Kullanım](#günlük-kullanım)
+- [Veritabanları](#veritabanları)
+- [Yerel Ağdan Erişim](#yerel-ağdan-erişim)
+- [Uygulamayı Durdurma ve Başlatma](#uygulamayı-durdurma-ve-başlatma)
+- [Yedekleme](#yedekleme)
+- [Testler](#testler)
+- [Güvenlik Notları](#güvenlik-notları)
+- [Sorun Giderme](#sorun-giderme)
+- [Dokümantasyon](#dokümantasyon)
+
+## Özellikler
+
+- Yönetici ve misafir kullanıcı rolleri
+- Üretim kayıtları oluşturma, düzenleme ve takip etme
+- Üretim ve ikinci kalite ürün sayılarının takibi
+- Günlük üretim raporları
+- Üretim istatistikleri ve grafikler
+- Kullanıcı hareketlerinin kaydedilmesi
+- WhatsApp üzerinden rapor paylaşımına yardımcı araç (mesaj düzenlenebilir)
+- PostgreSQL veritabanı
+- Yerel ağ üzerinden birden fazla bilgisayardan erişim
+
+## Teknik Altyapı
+
+| Katman | Teknoloji |
+|---|---|
+| Backend | Python 3.14, FastAPI |
+| Frontend | React, TypeScript |
+| Stil | Tailwind CSS |
+| Veritabanı | PostgreSQL 18 |
+| ORM | SQLAlchemy |
+| Migration | Alembic |
+| Grafikler | Recharts |
+| Dağıtım | Docker, Docker Compose |
+
+## Sistem Mimarisi
+
+LeoControl bir sunucu bilgisayar üzerinde çalışır. Aynı yerel ağa bağlı diğer bilgisayarlar web tarayıcısı üzerinden sunucuya erişir.
+
+- **Sunucu bilgisayar:** Uygulama ve PostgreSQL veritabanını çalıştırır.
+- **İstemci bilgisayarlar:** Yalnızca web tarayıcısı kullanır (kurulum gerekmez).
+- **Ağ:** Bilgisayarların aynı yerel ağa bağlı olması gerekir.
+
+## Kurulum
+
+İki farklı kurulum yöntemi bulunmaktadır. Docker kurulumu önerilen yöntemdir. Manuel kurulum, Docker kullanılamayan durumlarda tercih edilebilir.
 
 ---
 
-## Hızlı başlangıç (sunucu bilgisayarı)
+## Yöntem 1: Docker ile Kurulum (Önerilen)
+
+Bu yöntemde Python, Node.js veya PostgreSQL'i ayrıca kurmanız gerekmez.
+
+### 1. Gereksinimler
+
+- Windows 10/11
+- **WSL2** ve BIOS'ta **sanallaştırma (VT-x / AMD-V) açık**
+- Docker Desktop
+- Git (veya GitHub üzerinden ZIP indirme)
+- İnternet bağlantısı (yalnızca ilk kurulum ve imaj indirme için)
+
+> **Docker Desktop lisansı:** 250+ çalışanı veya 10M$+ yıllık cirosu olan şirketlerde
+> ücretli abonelik gerekir. Kurumsal kullanımda IT/yonetimden teyit alınması önerilir.
+>
+> **Sanallaştırma kapalıysa** Docker çalışmaz. Kontrol:
+> ```powershell
+> systeminfo | Select-String "Virtualization"
+> ```
+> `Virtualization Enabled In Firmware: Yes` görmelisiniz. `No` ise BIOS'tan açılmalı
+> veya [Yöntem 2](#yöntem-2-manuel-kurulum) kullanılmalıdır.
+
+### 2. Docker Desktop kurulumu
+
+Docker Desktop'ı resmi web sitesinden indirip kurun:
+
+https://www.docker.com/products/docker-desktop/
+
+Kurulumda "Use WSL 2 instead of Hyper-V" seçeneğini işaretli bırakın.
+Kurulum sonrası bilgisayarı yeniden başlatın ve Docker Desktop'ı açın.
+
+Kontrol:
+```powershell
+docker info --format '{{.ServerVersion}}'
+```
+Sürüm numarası dönüyorsa Docker hazırdır.
+
+### 3. Projeyi indirme
 
 ```powershell
+git clone REPOSITORY_URL
 cd LeoControlWeb
-.\scripts\start.ps1
 ```
 
-Konsolda yazan adresi fabrikadaki bilgisayarlardan açın:
-```
-http://192.168.1.66:8013
+`REPOSITORY_URL` yerine şirketin GitHub depo adresini yazın.
+Git kullanmıyorsanız GitHub üzerinden ZIP indirip klasöre çıkarabilirsiniz.
+
+### 4. Ortam değişkenlerini ayarlama
+
+Proje ana klasöründeyken:
+
+```powershell
+Copy-Item .env.docker.example .env
+notepad .env
 ```
 
-> **Port notu:** Bu bilgisayarda 8000 portu başka bir proje tarafından kullanılıyor.
-> Leo Control `backend\.env` içindeki `PORT=8013` ayarını kullanır. Farklı port için:
-> `.\scripts\start.ps1 -Port 8014`
+**Zorunlu değerler** (boş bırakılırsa `docker compose` hata verir):
 
-İlk açılışta **İlk Yönetici Kurulumu** ekranı gelir; kullanıcı adı ve şifre belirleyin.
+| Değişken | Açıklama |
+|---|---|
+| `POSTGRES_PASSWORD` | Veritabanı için güçlü bir parola |
+| `SECRET_KEY` | Rastgele ve güçlü bir gizli anahtar |
+
+**İsteğe bağlı değerler:**
+
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `APP_PORT` | `8000` | Tarayıcıdan erişilecek port |
+| `POSTGRES_USER` | `leocontrol` | Veritabanı kullanıcısı |
+| `POSTGRES_DB` | `leocontrol` | Veritabanı adı |
+
+`SECRET_KEY` üretmek için:
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+> **Port çakışması:** 8000 portu başka bir program tarafından kullanılıyorsa
+> `.env` içinde `APP_PORT=8080` yapın. Bu durumda
+> [Yerel Ağdan Erişim](#yerel-ağdan-erişim) bölümündeki güvenlik duvarı notuna bakın.
+
+Bu değerleri başka kişilerle veya herkese açık ortamlarda paylaşmayın.
+
+### 5. Uygulamayı başlatma
+
+```powershell
+docker compose up -d --build
+```
+
+İlk kurulumda Docker gerekli imajları oluşturur (birkaç dakika sürebilir).
+Veritabanı tabloları ve migration'lar **otomatik** uygulanır.
+
+### 6. Kurulumu doğrulama
+
+```powershell
+docker compose ps
+```
+
+Beklenen çıktı: `leocontrol-app` ve `leocontrol-db` ikisi de **healthy**.
+
+Sağlık kontrolü:
+```powershell
+curl http://localhost:8000/api/health
+# {"status":"ok","database":"ok"}
+```
+
+Ardından tarayıcıda:
+
+```text
+http://localhost:8000
+```
+
+> Port, `.env` dosyasındaki `APP_PORT` değerine göre değişir.
+
+İlk açılışta **İlk Yönetici Kurulumu** ekranı gelir. Kullanıcı adı ve şifre belirleyin.
 Varsayılan şifre yoktur.
 
 ---
 
-## Ne yapar?
+## Yöntem 2: Manuel Kurulum
 
-| Özellik | Açıklama |
+Docker kullanılamıyorsa uygulama doğrudan Python ve PostgreSQL ile çalıştırılabilir.
+
+### 1. Gereksinimler
+
+| Yazılım | Gerekli sürüm | Not |
+|---|---|---|
+| Python | **3.14.x** | Kurulumda "Add to PATH" işaretlenmeli |
+| PostgreSQL | **18.x** | Kurulumda parola belirlenir, not alınmalı |
+| Node.js | 20+ | Yalnızca `setup.ps1` frontend derlemesi için |
+| Git | — | Projeyi indirmek için |
+
+> `frontend/dist` klasörü depoda hazır gelir. Yalnızca `start.ps1` ile çalıştıracaksanız
+> Node.js gerekmez; `setup.ps1` (npm build yapar) için gerekir.
+
+### 2. Projeyi indirme
+
+```powershell
+git clone REPOSITORY_URL
+cd LeoControlWeb
+```
+
+### 3. PostgreSQL veritabanlarını oluşturma
+
+PostgreSQL kurulumundan sonra `psql` aracını açın:
+
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -U postgres -h 127.0.0.1
+```
+
+```sql
+CREATE ROLE leocontrol LOGIN PASSWORD 'GÜÇLÜ_BİR_PAROLA';
+
+CREATE DATABASE leocontrol        OWNER leocontrol ENCODING 'UTF8';
+CREATE DATABASE leocontrol_test   OWNER leocontrol ENCODING 'UTF8';
+CREATE DATABASE leocontrol_pytest OWNER leocontrol ENCODING 'UTF8';
+
+\q
+```
+
+| Veritabanı | Kullanan |
 |---|---|
-| Üretim takibi | Yapılacaklar / Bitmişler tabloları, tek tıkla tamamlama |
-| Yetkilendirme | Yönetici (tam yetki) ve Misafir (sadece görüntüleme) |
-| Günlük rapor | Seçilen günde tamamlanan / oluşturulan kayıtlar, öğe raporu |
-| İstatistik | Toplam üretim, defo oranı, günlük üretim, son 7 gün dağılımı |
-| Notlar | Ortak not panosu, tamamlandı işaretleme |
-| WhatsApp | Seçilen kayıt için mesaj üretir, **düzenlemenize izin verir**, panoya kopyalar, WhatsApp Web açar |
-| Geçmiş | Her değişikliğin kim tarafından ne zaman yapıldığı |
+| `leocontrol` | Ana uygulama (gerçek kullanım) |
+| `leocontrol_test` | Demo/deneme (`start.ps1 -TestDb`) |
+| `leocontrol_pytest` | **Yalnızca otomatik testler** |
+
+> `leocontrol_pytest` olmadan da uygulama çalışır; yalnızca entegrasyon testleri atlanır.
+
+### 4. Ortam değişkenlerini ayarlama
+
+```powershell
+cd backend
+Copy-Item .env.example .env
+notepad .env
+```
+
+Manuel kurulumda veritabanı adresi `127.0.0.1` üzerinden tanımlanır:
+
+```env
+ENVIRONMENT=production
+HOST=0.0.0.0
+PORT=8000
+
+DATABASE_URL=postgresql+psycopg://leocontrol:PAROLA@127.0.0.1:5432/leocontrol
+TEST_DATABASE_URL=postgresql+psycopg://leocontrol:PAROLA@127.0.0.1:5432/leocontrol_test
+PYTEST_DATABASE_URL=postgresql+psycopg://leocontrol:PAROLA@127.0.0.1:5432/leocontrol_pytest
+
+SECRET_KEY=GÜÇLÜ_GİZLİ_ANAHTAR
+DEBUG=false
+API_DOCS_ENABLED=false
+```
+
+> **Port doluysa:** `PORT=8080` yapın ve `start.ps1 -Port 8080` ile başlatın.
+
+### 5. Kurulum
+
+Proje ana klasörüne dönün:
+
+```powershell
+cd ..
+.\scripts\setup.ps1
+```
+
+> **İki aşamalıdır:** `.env` dosyası yoksa script örnekten oluşturup **durur**.
+> `.env`'i doldurduktan sonra scripti **tekrar** çalıştırın.
+
+Script şunları yapar: sanal ortam, Python bağımlılıkları, migration, frontend derlemesi.
+
+### 6. Uygulamayı başlatma
+
+```powershell
+.\scripts\start.ps1
+```
+
+Script çalışınca kullanılacak adresleri ekrana yazar:
+
+```text
+Bu bilgisayardan:
+  http://localhost:8000
+
+Diger cihazlardan (ayni Wi-Fi/ag):
+  http://192.168.1.100:8000   (Wi-Fi)
+```
+
+İlk açılışta kurulum ekranından ilk yönetici hesabını oluşturun.
+
+**Parametreler:**
+
+```powershell
+.\scripts\start.ps1            # .env'deki PORT (varsayılan 8000)
+.\scripts\start.ps1 -Port 8080 # farklı port
+.\scripts\start.ps1 -TestDb    # demo veritabanı (leocontrol_test)
+```
+
+> Script, port doluysa **çalışmaz** ve hangi programın kullandığını söyler.
 
 ---
 
-## Günlük kullanım
+## Günlük Kullanım
 
 ### Giriş
-1. Tarayıcıda `http://<sunucu-ip>:8000` açın.
+1. Tarayıcıda `http://<sunucu-ip>:<port>` açın.
 2. Ekranda kullanıcı listesi görünür.
-   - **Yönetici kartına** tıklayıp şifrenizi girin.
+   - **Yönetici** kartına tıklayıp şifrenizi girin.
    - **Misafir** kartına tıklarsanız şifresiz, salt görüntüleme moduna girersiniz.
 
 ### Üretim kaydı ekleme (yönetici)
@@ -61,32 +317,32 @@ Kurallar: model adı boş olamaz, adet pozitif tam sayı olmalı,
 
 ### Tamamlama
 Yapılacaklar tablosundaki **checkbox**'ı işaretleyin. Kayıt anında
-"Bitmişler" tablosuna geçer, tamamlanma tarihi kaydedilir. Sayfa yenilenmez.
+"Bitmişler" tablosuna geçer ve tamamlanma tarihi kaydedilir. Sayfa yenilenmez.
 
 ### Düzenleme / silme
 Satır sonundaki **kalem** (düzenle) veya **çöp kutusu** (sil) simgesi.
 Silmede onay istenir. Kaydı oluşturan kişi (Author) hiçbir zaman değişmez.
 
-### Arama ve tarih filtresi
-Üst ortadaki arama kutusu model adına göre, yanındaki takvim ikonu tarihe göre filtreler.
+### Raporlar ve istatistikler
+Üst bardaki **Raporlar**: **Tamamlananlar** / **Oluşturulanlar** sekmeleri,
+`Bugün` / `Dün` kısayolları, takvimden tarih seçimi.
+Tablodan bir satıra tıklayınca sağda öğe raporu açılır (defo oranı dahil).
 
-### Günlük rapor
-Üst bardaki **Raporlar** düğmesi. İki sekme: **Tamamlananlar** / **Oluşturulanlar**.
-`Bugün` / `Dün` kısayolları veya takvimden tarih seçin. Tablodan bir satıra tıklayınca
-sağda o kaydın detay raporu açılır (defo oranı dahil).
+Ana ekranda ayrıca: günlük rapor özeti, son 7 günün dağılım grafiği,
+notlar ve **Hareketler** (kim giriş yaptı, ne ekledi/sildi) kartları bulunur.
 
 ### WhatsApp mesajı
 Sağ alttaki **WhatsApp Gönder**. Soldan bir kayıt seçin; sağdaki alanda mesaj
 otomatik oluşur ve **serbestçe düzenleyebilirsiniz**.
 
-- Düzenlediğiniz mesaj ekranda kalır; başka bir kayıt seçseniz bile **silinmez**.
+- Düzenlediğiniz metin, başka bir kayıt seçseniz bile **korunur** (ezilmez).
 - Otomatik metne dönmek için **Şablondan yenile**'ye basın.
-- **Kopyala ve WhatsApp'ı Aç**: düzenlenmiş son metni panoya kopyalar ve WhatsApp Web'i açar.
+- **Kopyala ve WhatsApp'ı Aç** düzenlenmiş son metni panoya kopyalar ve WhatsApp Web'i açar.
 - Boş mesaj gönderilemez; uyarı gösterilir.
 - Gönderimi siz onaylarsınız (otomatik gönderim yoktur).
 
 ### Yönetici ekleme / silme
-Üst bardaki **Yöneticiler** düğmesi. İki adım:
+Üst bardaki **Yöneticiler**. İki adım:
 1. **Mevcut bir yöneticinin** kullanıcı adı ve şifresi girilir (5 dakikalık onay penceresi açılır).
 2. Yeni yönetici eklenir veya mevcut biri silinir.
 
@@ -96,220 +352,263 @@ Kurallar:
 - Kişi kendi hesabını silemez.
 - Silinen yönetici fiziksel olarak silinmez, devre dışı bırakılır (geçmiş bozulmasın diye).
 
----
-
-## Misafir modu
-
-Misafir şifresiz girer ve **hiçbir şeyi değiştiremez**:
-ekleme, düzenleme, silme, checkbox, not işlemleri ve WhatsApp gönderimi
-arayüzde görünmez; backend de bu istekleri reddeder.
-
+### Misafir modu
+Misafir şifresiz girer ve **hiçbir şeyi değiştiremez**: ekleme, düzenleme, silme,
+checkbox, not işlemleri ve WhatsApp gönderimi ne arayüzde görünür ne de API'de kabul edilir.
 Misafir ekranı **yeşil tema** ile ayrılır ve üst barda **"Salt görüntüleme"** rozeti bulunur.
 
 ---
 
-## Kurulum (yeni bilgisayar)
+## Veritabanları
 
-Talimatlar: **[docs/SETUP.md](docs/SETUP.md)**
+Sistem üç ayrı PostgreSQL veritabanı kullanır. **Karıştırılmamalıdır.**
 
-İki yol var:
+| Veritabanı | Kullanan | Testler dokunur mu? |
+|---|---|---|
+| `leocontrol` | Ana uygulama (gerçek kullanım) | **Hayır** |
+| `leocontrol_test` | Demo/deneme (`-TestDb`) | **Hayır** |
+| `leocontrol_pytest` | Yalnızca otomatik testler | Evet (yalnızca burası) |
 
-### A) Docker ile (önerilen — sürüm derdi yok)
-
-```powershell
-# 1) Docker Desktop acik olmali
-# 2) Proje klasorunde .env olustur
-Copy-Item .env.docker.example .env
-#    .env icinde POSTGRES_PASSWORD ve SECRET_KEY doldur
-
-# 3) Baslat
-docker compose up -d
-```
-
-Tarayıcı: `http://localhost:8000` (8000 doluysa `.env` içinde `APP_PORT=8080` yapın)
-
-- Python/PostgreSQL kurulumu **gerekmez**, hepsi imajın içinde.
-- Veriler `leocontrol-pgdata` adlı Docker volume'unda kalır.
-- Hedef makinede Node.js gerekmez (`frontend/dist` hazır).
-
-| Komut | İş |
-|---|---|
-| `docker compose up -d` | Başlat |
-| `docker compose logs -f app` | Canlı log |
-| `docker compose down` | Durdur (veri korunur) |
-| `.\scripts\docker-backup.ps1` | Yedek al |
-| `.\scripts\docker-restore.ps1 -Dump "backups\x.dump"` | Geri yükle |
-
-### B) Docker olmadan (manuel)
-
-```powershell
-# 1) PostgreSQL rolü ve veritabanı (tek seferlik) — docs/SETUP.md §1
-# 2) backend\.env doldur (DATABASE_URL, SECRET_KEY)
-# 3) Kurulum
-.\scripts\setup.ps1
-# 4) Başlat
-.\scripts\start.ps1
-```
-
-Docker kurulamıyorsa (IT politikası / sanallaştırma kapalı) bu yolu kullanın.
-
-### Mevcut veriyi taşıma
-
-Eski bilgisayarda yedek al, yeni bilgisayarda geri yükle:
-
-```powershell
-# ESKI makine
-.\scripts\backup.ps1                                  # veya Docker'da: .\scripts\docker-backup.ps1
-# dump dosyasini yeni makineye kopyala, sonra:
-# YENI makine (manuel)
-& 'C:\Program Files\PostgreSQL\18\bin\pg_restore.exe' -h 127.0.0.1 -U leocontrol -d leocontrol --clean --if-exists "backups\leocontrol_....dump"
-# YENI makine (Docker)
-.\scripts\docker-restore.ps1 -Dump "backups\leocontrol_....dump"
-```
+`pytest` her çalıştırmada tabloları temizler. Bu yüzden `backend/tests/conftest.py`
+içinde **güvenlik kilidi** vardır: testler `leocontrol_pytest` dışında bir veritabanına
+bağlanmaya çalışırsa hata verip durur. Ana veya demo verisi asla silinemez.
 
 ---
 
-## Yerel ağa açma
+## Yerel Ağdan Erişim
 
-**ÖNEMLİ:** Varsayılan Windows ayarlarında diğer bilgisayarlar bağlanamaz.
-Bir kez, **yönetici PowerShell**'de:
+Uygulama sunucu bilgisayarda çalışırken aynı ağa bağlı diğer bilgisayarlar da erişebilir.
+
+### 1. Güvenlik duvarı kuralı (zorunlu, bir kez)
+
+**Yönetici PowerShell**'de:
 
 ```powershell
 cd LeoControlWeb
 .\scripts\open-firewall.ps1
 ```
 
-Script:
-- 8000 portuna **yalnızca yerel alt ağdan** (`LocalSubnet`) erişim açar,
-- ağ profili `Public` olsa bile çalışır,
-- fabrikadaki bilgisayarların kullanacağı adresi ekrana yazar,
-- internete açmaz.
+Script, portu **yalnızca yerel alt ağa** (`LocalSubnet`) açar ve kullanılacak adresi yazar.
+İnternete açmaz.
 
-Kaldırmak için: `.\scripts\open-firewall.ps1 -Remove`
+> **Önemli:** Script varsayılan olarak **8000** portunu açar.
+> `APP_PORT=8080` veya `PORT=8080` kullanıyorsanız kuralı elle ekleyin:
+> ```powershell
+> New-NetFirewallRule -DisplayName "LeoControl 8080" -Direction Inbound `
+>   -Protocol TCP -LocalPort 8080 -Action Allow -Profile Any -RemoteAddress LocalSubnet
+> ```
 
-> Fabrika ağı "Public" olarak işaretliyse (çoğu zaman öyle görünür), daha güvenli
-> olması için "Private" yapmanız önerilir. Script bunun komutunu da gösterir.
+### 2. Sunucu IP adresini öğrenme
 
-**Sabit IP önerilir:** Sunucu bilgisayarın IP'si değişirse adres de değişir.
-Ağ ayarlarından "statik IP" veya modemde "DHCP rezervasyonu" yapın.
+```powershell
+Get-NetIPAddress -AddressFamily IPv4 |
+  Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" } |
+  Select-Object InterfaceAlias, IPAddress
+```
 
----
+> WSL / Hyper-V / VPN adaptörleri (`172.x`, `vEthernet`) gerçek ağ adresi değildir.
+> Wi-Fi veya Ethernet adaptörünün adresini kullanın.
+
+### 3. Diğer bilgisayarlardan erişim
+
+Tarayıcıda sunucunun IP'si ve portu:
+
+```text
+http://192.168.1.100:8000
+```
+
+IP adresi ve port, sunucu bilgisayarın ağ ayarlarına göre değişir.
+
+### 4. Sabit IP önerisi
+
+Sunucu IP'si değişirse istemci adresleri de değişir. Modemde **DHCP rezervasyonu**
+veya Windows'ta sabit IP tanımlamanız önerilir.
+
+### Bağlanamıyorsanız
+
+| Belirti | Çözüm |
+|---|---|
+| Sayfa açılmıyor | Güvenlik duvarı kuralı eklendi mi? |
+| Telefon hücresel veride | Hücresel veriyi kapatın, Wi-Fi kullanın |
+| Misafir Wi-Fi ağı | Ana ağa bağlanın (misafir ağda cihazlar birbirini görmez) |
+| IP değişmiş | Sunucuda IP'yi tekrar kontrol edin |
+
+## Uygulamayı Durdurma ve Başlatma
+
+### Docker
+
+```powershell
+docker compose down      # Durdur — VERİ KORUNUR
+docker compose up -d     # Tekrar başlat
+```
+
+> ⚠️ **`docker compose down -v` veritabanını SİLER.** Normal durdurmada `-v` kullanmayın.
+
+Loglar:
+```powershell
+docker compose logs -f app
+```
+
+### Manuel
+
+Sunucu terminalini kapatarak uygulamayı durdurabilirsiniz.
+
+Tekrar başlatmak için:
+
+```powershell
+.\scripts\start.ps1
+```
 
 ## Yedekleme
 
+Veritabanı yedekleri düzenli olarak alınmalıdır. Proje içerisinde Docker ve manuel
+kurulum için ayrı yedekleme scriptleri bulunmaktadır.
+
+### Yedek alma
+
+**Docker:**
 ```powershell
-# Elle yedek
+.\scripts\docker-backup.ps1
+```
+
+**Manuel:**
+```powershell
 .\scripts\backup.ps1
 ```
-`backups\leocontrol_YYYY-MM-DD_HHmm.dump` oluşur, 30 günden eski yedekler silinir.
 
-**Otomatik günlük yedek** (yönetici PowerShell):
+Çıktı: `backups\leocontrol_YYYY-MM-DD_HHmm.dump` (30 günden eski yedekler otomatik silinir).
+
+### Geri yükleme
+
+**Docker:**
+```powershell
+.\scripts\docker-restore.ps1 -Dump "backups\leocontrol_2026-11-28_1400.dump"
+```
+
+**Manuel:**
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\pg_restore.exe' `
+  -h 127.0.0.1 -U leocontrol -d leocontrol --clean --if-exists `
+  "backups\leocontrol_2026-11-28_1400.dump"
+```
+
+> Geri yükleme **mevcut veriyi siler**, dump'taki hâline döner.
+
+### Otomatik günlük yedek
+
+**Yönetici PowerShell:**
 ```powershell
 .\scripts\install-backup-task.ps1
 ```
 Her gün 18:00'de çalışır; bilgisayar kapalıysa sonraki açılışta telafi eder.
 
-**Geri yükleme** (dikkat: mevcut veri silinir):
+> Script varsayılan olarak `backup.ps1`'i çağırır.
+> **Docker kullanıyorsanız** görevdeki komutu `docker-backup.ps1` olarak değiştirin.
+
+Yedek dosyalarını güvenli ve sunucu bilgisayarından **bağımsız** bir konumda saklayın
+(USB, ağ sürücüsü). Aynı diskteki yedek, disk arızasına karşı korumaz.
+
+## Testler
+
+### Test veritabanı (yönetici, bir kez)
+
 ```powershell
-& 'C:\Program Files\PostgreSQL\18\bin\pg_restore.exe' `
-  -h 127.0.0.1 -U leocontrol -d leocontrol --clean --if-exists `
-  "backups\leocontrol_2026-11-27_2123.dump"
+.\scripts\create-pytest-db.ps1
 ```
 
----
+Postgres süper kullanıcı şifresini sorar ve `leocontrol_pytest` veritabanını oluşturur.
 
-## Sorun giderme
-
-| Belirti | Çözüm |
-|---|---|
-| "Sunucuya ulaşılamadı" | `start.ps1` çalışıyor mu? Konsol penceresi açık olmalı. |
-| Diğer bilgisayarlar bağlanamıyor | **`open-firewall.ps1` yönetici olarak çalıştırıldı mı?** Aynı ağda mısınız? IP doğru mu? |
-| Giriş yapılamıyor | Kullanıcı adı/şifre hatalı olabilir. 5 hatalı denemeden sonra 1 dakika bekleyin. |
-| Tüm yöneticiler silindi sanılıyor | Silme pasifleştirmedir. Son admin korunur; başka bir yöneticiden ekleme yapın. |
-| WhatsApp açılmıyor | Tarayıcı açılır pencereyi engelliyor olabilir. Mesaj panoya kopyalanmıştır, elle yapıştırın. |
-| Panoya kopyalanmıyor | LAN'da (`http://192.168.x.x`) tarayıcı pano API'sini kısıtlar. Uygulama otomatik olarak "metni elle kopyala" alanını gösterir. |
-| Veriler kayboldu | `backups\` klasöründeki en son dump'ı geri yükleyin. |
-| **Panel ekrana sığmıyor / kartlar kesik** | Tarayıcı yakınlaştırmasını `Ctrl+0` ile sıfırlayın. Panel 1024 px ve üzerinde iki kolon; altında tek kolon + sayfa kaydırma. |
-
-Loglar: `logs\app.log`
-
----
-
-## Test
+### Backend — 44 test
 
 ```powershell
-# Backend (44 test)
 cd backend
 .\.venv\Scripts\python.exe -m pytest tests -q
+```
 
-# Frontend (12 test)
+### Frontend — 12 test
+
+```powershell
 cd ..\frontend
 npm test
+```
 
-# Tip kontrolü + production build
+### Tip kontrolü ve production build
+
+```powershell
 npx tsc --noEmit
 npm run build
 ```
 
-Beklenen: backend `44 passed`, frontend `12 passed`.
+> **Not:** `leocontrol_pytest` yoksa entegrasyon testleri atlanır (8 birim testi çalışır).
+> **Docker ile çalıştırıyorsanız testler container içinde çalışmaz**
+> (`TEST_DATABASE_URL` boştur). Testler için manuel kurulum kullanın.
 
-**Veritabanı güvenliği:** Üç ayrı veritabanı vardır:
+## Güvenlik Notları
 
-| Veritabanı | Kullanan |
+- Gerçek `.env` dosyalarını GitHub'a yüklemeyin (`.gitignore`'da hazırdır).
+- Güçlü ve benzersiz parolalar kullanın.
+- Veritabanı parolasını ve `SECRET_KEY` değerini güvenli yerde saklayın.
+- Uygulamayı internete doğrudan açmayın; yalnızca yerel ağda çalıştırın.
+- Sunucu bilgisayarı ve veritabanı için düzenli yedek alın.
+- Üretim verilerini test ortamında kullanmayın.
+- Parolalar veritabanında **Argon2id** ile hash'lenir, düz metin saklanmaz.
+- HTTPS yoktur (LAN içi kullanım için bilinçli tercih); ağ izole olmalıdır.
+
+## Sorun Giderme
+
+| Belirti | Çözüm |
 |---|---|
-| `leocontrol` | Ana uygulama (gerçek kullanım) |
-| `leocontrol_test` | Demo sunucusu (8013) |
-| `leocontrol_pytest` | Yalnızca otomatik testler |
+| "Sunucuya ulaşılamadı" | Sunucu çalışıyor mu? Konsol penceresi açık olmalı |
+| Diğer bilgisayarlar bağlanamıyor | `open-firewall.ps1` çalıştırıldı mı? Port doğru mu? |
+| Docker'da `port is already allocated` | `.env` içinde `APP_PORT=8080` yapın |
+| Docker'da `POSTGRES_PASSWORD tanimli degil` | `.env` yok veya boş → `Copy-Item .env.docker.example .env` |
+| Docker container sürekli yeniden başlıyor | `docker compose logs db` ve `docker compose logs app` |
+| Giriş yapılamıyor | Kullanıcı adı/şifre hatalı. 5 hatalı denemeden sonra 1 dk bekleyin |
+| Yönetim ekranı "onay gerekli" diyor | Önce mevcut bir yöneticinin bilgilerini girin |
+| WhatsApp açılmıyor | Tarayıcı açılır pencereyi engelliyor olabilir; mesaj panoda |
+| Panoya kopyalanmıyor | LAN adresinde tarayıcı kısıtlar; uygulama "elle kopyala" alanı gösterir |
+| Panel ekrana sığmıyor | `Ctrl+0` ile tarayıcı yakınlaştırmasını sıfırlayın |
+| `ModuleNotFoundError: app` | Yanlış klasörde çalıştırılıyor; `cd backend` yapın |
+| `password authentication failed` | `backend\.env` içindeki parola ile PostgreSQL parolası aynı olmalı |
 
-`pytest` **yalnızca** `leocontrol_pytest` üzerinde çalışır. `conftest.py` içindeki
-güvenlik kilidi sayesinde başka bir veritabanına yönlendirilirse testler hata verip
-durur — ana veya demo verisini asla silmez.
+Loglar: `logs\app.log` (hem Docker hem manuel)
 
-`leocontrol_pytest` yoksa entegrasyon testleri atlanır (8 birim testi çalışır).
-Oluşturmak için (bir kez): `.\scripts\create-pytest-db.ps1`
+## Dokümantasyon
 
----
+Daha ayrıntılı bilgiler için `docs/` klasöründeki dosyaları inceleyebilirsiniz:
 
-## Proje yapısı
+| Dosya | İçerik |
+|---|---|
+| `SETUP.md` | Manuel kurulum (adım adım) |
+| `DOCKER.md` | Docker kurulumu, taşıma, sorun giderme |
+| `kurulum-kilavuzu.html` | Görsel kurulum kılavuzu (yazdırılabilir) |
+| `ARCHITECTURE.md` | Sistem mimarisi, kimlik doğrulama, eşzamanlılık |
+| `DATABASE.md` | Veritabanı tabloları, kısıtlar, hesaplamalar |
+| `API.md` | REST API uçları |
+| `UI_THEME.md` | Tasarım tokenları ve bileşenler |
+| `DESIGN_REFERENCE.md` | Ekran şablonu analizi |
+| `BUGS.md` | Çözülen hatalar ve kök nedenleri |
+| `dosya-duzeni.md` | Dosya yapısı, ortamlar, hesaplar |
+| `HANDOFF.md` | Geliştirme devir teslim notları |
+
+## Proje Yapısı
 
 ```
 LeoControlWeb/
 ├── backend/            FastAPI (app/, migrations/, tests/, scripts/)
-├── frontend/           React + TypeScript + Vite
-├── backups/            pg_dump çıktıları
-├── docs/               mimari, veritabanı, API, tasarım, kurulum, devir teslim
+├── frontend/           React + TypeScript (src/, dist/, public/)
+├── backups/            pg_dump yedekleri
+├── docs/               dokümantasyon
 ├── logs/               uygulama logları
-└── scripts/            setup, start, backup, firewall, backup-task
+├── scripts/            kurulum, başlatma, yedek, güvenlik duvarı
+├── Dockerfile
+├── docker-compose.yml
+├── .env.docker.example
+└── README.md
 ```
 
-## Dokümanlar
+---
 
-| Dosya | İçerik |
-|---|---|
-| [docs/SETUP.md](docs/SETUP.md) | Sıfırdan kurulum (manuel) |
-| [docs/DOCKER.md](docs/DOCKER.md) | Docker ile kurulum, taşıma, yedek |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Mimari, kimlik doğrulama, eşzamanlılık |
-| [docs/DATABASE.md](docs/DATABASE.md) | Tablolar, kısıtlar, hesaplama kuralları |
-| [docs/API.md](docs/API.md) | REST uçları |
-| [docs/UI_THEME.md](docs/UI_THEME.md) | Tasarım tokenları, bileşenler |
-| [docs/DESIGN_REFERENCE.md](docs/DESIGN_REFERENCE.md) | Ekran şablonu analizi |
-| [docs/HANDOFF.md](docs/HANDOFF.md) | Geliştirme devir teslimi |
-| [docs/dosya-duzeni.md](docs/dosya-duzeni.md) | Dosya düzeni, ortamlar, hesaplar |
-| [docs/kurulum-kilavuzu.html](docs/kurulum-kilavuzu.html) | HTML kurulum kılavuzu (yazdırılabilir) |
+**LeoControl | Fabrika Üretim Takip Sistemi**
 
-## Teknoloji
-
-**Backend:** Python 3.14 · FastAPI · SQLAlchemy 2 · Alembic · Pydantic 2 · psycopg 3 · Argon2id · PyJWT
-**Frontend:** React 18 · TypeScript · Vite 6 · Tailwind CSS 4 · Recharts 3 · TanStack Query
-**Veritabanı:** PostgreSQL 18
-
-## Güvenlik notları
-
-- Parolalar Argon2id ile hash'lenir, düz metin saklanmaz.
-- Oturum HttpOnly cookie içinde imzalı JWT (8 saat).
-- Yazma uçlarında Origin/Referer kontrolü (CSRF).
-- Misafir rolü backend'de zorunlu kılınır, sadece arayüzde gizlenmez.
-- Tüm sorgular ORM/parametreli; SQL injection riski yok.
-- `.env` gizli bilgi içerir, git'e girmez.
-- **HTTPS yoktur** (LAN içi kullanım için bilinçli tercih) — ağ izole olmalı, internete açılmamalı.
-- Üretimde `/api/docs` kapalıdır.
+© 2026 **LeoControl** | Developed by **1TurkishHuman**
