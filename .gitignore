@@ -1,0 +1,43 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# --- Gizli yapilandirma ---
+# Gercek .env dosyalari ASLA commit edilmez.
+.env
+.env.*
+!.env.example
+!.env.docker.example
+backend/.env
+backend/.env.*
+# Istisna: sablon dosyasi commit edilmeli (gizli deger icermez)
+!backend/.env.example
+
+# --- Veritabani / yedekler ---
+backups/*.dump
+backups/*.sql
+logs/*.log
+
+# --- Frontend ---
+node_modules/
+frontend/node_modules/
+frontend/.vite/
+*.tsbuildinfo
+
+# NOT: frontend/dist/ BILINCLI OLARAK commit edilir.
+# Neden: Dockerfile bu klasoru imaja kopyalar ve hedef bilgisayarda
+# Node.js kurulmadan uygulamanin calismasi gerekir.
+# Frontend kaynagi degistiginde `npm run build` calistirip
+# dist/ klasorunu de commit etmeyi unutmayin.
+
+# --- Editor / isletim sistemi ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

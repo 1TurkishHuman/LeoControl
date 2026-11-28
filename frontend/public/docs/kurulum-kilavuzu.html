@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leo Control — Kurulum Kılavuzu</title>
+<style>
+  :root {
+    --red: #bf3c26;
+    --red-soft: #fbeae6;
+    --accent: #fb7036;
+    --accent-soft: #fff0e8;
+    --cream: #fffde7;
+    --cream-deep: #fff8e1;
+    --surface: #ffffff;
+    --border: #f0e2c0;
+    --text: #1f1b18;
+    --muted: #8a7c6a;
+    --green: #3e9e5b;
+    --green-soft: #e8f5e9;
+    --blue: #2f6fa8;
+    --blue-soft: #e8f1f9;
+    --danger: #d14343;
+    --danger-soft: #fbe9e4;
+    --yellow-soft: #fff6d6;
+    --yellow-text: #8a6d1f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--text);
+    font-family: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  /* ---------- Kapak ---------- */
+  header.cover {
+    display: flex; align-items: center; gap: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    box-shadow: 0 1px 3px rgba(31,27,24,.05);
+  }
+  .cover-logo {
+    width: 92px; height: 92px; flex: 0 0 92px;
+    border-radius: 50%; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px;
+    box-shadow: 0 6px 20px rgba(191,60,38,.18);
+  }
+  .cover-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .cover h1 { margin: 0; font-size: 27px; font-weight: 800; letter-spacing: -.4px; }
+  .cover p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  .cover .meta { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--cream-deep); color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* ---------- İçindekiler ---------- */
+  nav.toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 28px;
+  }
+  nav.toc h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc li { margin-bottom: 4px; font-size: 13.5px; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+  /* ---------- Bölümler ---------- */
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 20px;
+  }
+  section > h2 {
+    margin: 0 0 6px; font-size: 21px; font-weight: 800; letter-spacing: -.3px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  section > h2 .num {
+    flex: 0 0 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+  }
+  section > p.lead { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+
+  h3 { margin: 24px 0 8px; font-size: 16px; font-weight: 700; }
+  h3:first-of-type { margin-top: 8px; }
+  h4 { margin: 18px 0 6px; font-size: 14px; font-weight: 700; color: var(--text); }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+  small { font-size: 12.5px; color: var(--muted); }
+
+  /* ---------- Kod ---------- */
+  pre {
+    background: #26221e; color: #f4efe6;
+    border-radius: 10px; padding: 14px 16px;
+    overflow-x: auto; font-size: 13px; line-height: 1.55;
+    font-family: Consolas, "Cascadia Mono", monospace;
+    margin: 10px 0;
+  }
+  pre code { font-family: inherit; }
+  code.inline {
+    background: var(--cream-deep); color: #6b4a1f;
+    padding: 1.5px 5px; border-radius: 4px;
+    font-family: Consolas, monospace; font-size: 12.5px;
+  }
+
+  /* ---------- Uyarı kutuları ---------- */
+  .note, .warn, .danger, .ok, .tip {
+    border-radius: 10px; padding: 12px 16px; margin: 14px 0;
+    font-size: 13.5px; border-left: 4px solid;
+  }
+  .note  { background: var(--blue-soft);   border-color: var(--blue); }
+  .warn  { background: var(--yellow-soft); border-color: #d9a521; color: var(--yellow-text); }
+  .danger{ background: var(--danger-soft); border-color: var(--danger); }
+  .ok    { background: var(--green-soft);  border-color: var(--green); }
+  .tip   { background: var(--accent-soft); border-color: var(--accent); }
+  .note strong, .warn strong, .danger strong, .ok strong, .tip strong { font-weight: 700; }
+
+  /* ---------- Tablolar ---------- */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; background: var(--cream-deep); }
+  tr:last-child td { border-bottom: none; }
+
+  /* ---------- Karşılaştırma kartları ---------- */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  .compare .card {
+    border: 2px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    background: var(--surface);
+  }
+  .compare .card.recommended { border-color: var(--green); background: #fbfffc; }
+  .compare .card h4 { margin: 0 0 4px; font-size: 15px; }
+  .compare .badge {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+    padding: 2px 7px; border-radius: 999px; background: var(--green-soft); color: var(--green);
+    margin-left: 6px;
+  }
+  .compare ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; }
+
+  /* ---------- Adım listesi ---------- */
+  ol.steps { list-style: none; padding: 0; counter-reset: step; }
+  ol.steps > li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 44px;
+    margin-bottom: 20px;
+  }
+  ol.steps > li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: 0;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+  ol.steps > li > strong:first-child { display: block; margin-bottom: 2px; font-size: 14.5px; }
+
+  .muted { color: var(--muted); }
+  .nowrap { white-space: nowrap; }
+  footer.doc { text-align: center; color: var(--muted); font-size: 12px; padding-top: 20px; }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 20px 14px 60px; }
+    header.cover { flex-direction: column; text-align: center; }
+    nav.toc ol { columns: 1; }
+    .compare { grid-template-columns: 1fr; }
+    section { padding: 20px 18px; }
+    pre { font-size: 12px; }
+  }
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    section, header.cover, nav.toc { border-color: #ddd; box-shadow: none; page-break-inside: avoid; }
+    pre { background: #f5f5f5; color: #222; border: 1px solid #ddd; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="cover">
+    <div class="cover-logo">
+      <img src="/favicon.png" alt="Leo Control logosu">
+    </div>
+    <div>
+      <h1>Leo Control — Kurulum Kılavuzu</h1>
+      <p>Fabrika Üretim Takip ve Yönetim Sistemi · Yerel ağ (LAN) kurulumu</p>
+      <div class="meta">
+        <span class="chip">MVP v1.0</span>
+        <span class="chip">Docker</span>
+        <span class="chip">Manuel kurulum</span>
+        <span class="chip">Windows</span>
+        <span class="chip">PostgreSQL 18</span>
+        <span class="chip">Python 3.14</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>İçindekiler</h2>
+    <ol>
+      <li><a href="#ozet">Özet ve yol seçimi</a></li>
+      <li><a href="#docker-simdi">Bu bilgisayarda Docker ile çalıştırma</a></li>
+      <li><a href="#docker-sirket">Şirket bilgisayarı — Docker kurulumu</a></li>
+      <li><a href="#manuel-sirket">Şirket bilgisayarı — Manuel kurulum</a></li>
+      <li><a href="#veri-tasima">Mevcut veriyi taşıma</a></li>
+      <li><a href="#lan">Yerel ağa açma (diğer bilgisayarlar)</a></li>
+      <li><a href="#yedek">Yedekleme ve geri yükleme</a></li>
+      <li><a href="#sorun">Sorun giderme</a></li>
+      <li><a href="#kontrol">Teslim öncesi kontrol listesi</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <section id="ozet">
+    <h2><span class="num">1</span> Özet ve yol seçimi</h2>
+    <p class="lead">Sistem tek bir bilgisayarda çalışır; fabrikadaki diğer bilgisayarlar tarayıcıdan bağlanır.</p>
+
+    <div class="compare">
+      <div class="card recommended">
+        <h4>Docker <span class="badge">Önerilen</span></h4>
+        <ul>
+          <li>Python ve PostgreSQL kurmak gerekmez</li>
+          <li>Her bilgisayarda birebir aynı sürüm</li>
+          <li>Taşıma: klasörü kopyala + <code class="inline">up -d</code></li>
+          <li>Kurulum ~15 dakika</li>
+          <li><strong>Şart:</strong> Yönetici hakkı + BIOS'ta sanallaştırma açık</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Manuel</h4>
+        <ul>
+          <li>Docker kurulamıyorsa kullanılır</li>
+          <li>Python + PostgreSQL ayrı kurulur</li>
+          <li>Kurulum ~45–60 dakika</li>
+          <li>Şart: Yönetici hakkı</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Hangi yolu seçmeliyim?</h3>
+    <table>
+      <thead><tr><th>Durum</th><th>Yol</th></tr></thead>
+      <tbody>
+        <tr><td>Docker Desktop kurulu veya kurulabiliyor</td><td><strong>Docker</strong> (§3)</td></tr>
+        <tr><td>Docker yasak / sanallaştırma kapalı / IT izni yok</td><td><strong>Manuel</strong> (§4)</td></tr>
+        <tr><td>Bilmiyorum</td><td>§2'deki kontrolü yap, sonucu §3 veya §4'e uygula</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>Önemli:</strong> Her iki yolda da <code class="inline">frontend/dist</code> klasörü hazır gelir.
+      Hedef bilgisayarda <strong>Node.js kurmak gerekmez</strong>.
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="docker-simdi">
+    <h2><span class="num">2</span> Bu bilgisayarda Docker ile çalıştırma</h2>
+    <p class="lead">Kurulu sistemde hemen denemek için. Docker Desktop açık olmalı.</p>
+
+    <div class="warn">
+      <strong>Port çakışması:</strong> 8000 portu başka bir programda doluysa
+      <code class="inline">.env</code> içinde <code class="inline">APP_PORT=8080</code> yapın.
+      Mevcut sistemde 8000 portu kullanılıyor, bu yüzden aşağıdaki örnek 8080 kullanır.
+    </div>
+
+    <h3>Dosya yapısı</h3>
+    <pre><code>LeoControlWeb/
+├── Dockerfile
+├── docker-compose.yml
+├── .env.docker.example     →  .env olarak kopyalanacak
+├── frontend/dist/          (hazır build — Node gerekmez)
+└── scripts/
+    ├── docker-backup.ps1
+    └── docker-restore.ps1</code></pre>
+
+    <h3>Adımlar</h3>
+    <ol class="steps">
+      <li>
+        <strong>Docker Desktop'ı aç</strong>
+        <p>Başlat menüsünden “Docker Desktop”. Sağ altta balina simgesi sabitlenene kadar bekle.</p>
+        <pre><code>docker info --format '{{.ServerVersion}}'</code></pre>
+        <small>Sürüm numarası dönerse hazır. Hata verirse Docker açılmamış demektir.</small>
+      </li>
+
+      <li>
+        <strong>Ortam dosyasını oluştur</strong>
+        <pre><code>cd "C:\Users\LENOVO\Documents\Varsayılan Proje\LeoControlWeb"
+Copy-Item .env.docker.example .env
+notepad .env</code></pre>
+        <p>Şu alanları doldur:</p>
+        <pre><code>APP_PORT=8080
+POSTGRES_PASSWORD=guclu-bir-sifre
+SECRET_KEY=...</code></pre>
+        <p><small><code class="inline">SECRET_KEY</code> üretmek için:</small></p>
+        <pre><code>python -c "import secrets; print(secrets.token_urlsafe(48))"</code></pre>
+      </li>
+
+      <li>
+        <strong>Başlat</strong>
+        <pre><code>docker compose up -d --build</code></pre>
+        <p>İlk çalıştırmada imaj derlenir (~1–3 dk) ve veritabanı migration'ı otomatik uygulanır.</p>
+      </li>
+
+      <li>
+        <strong>Durumu kontrol et</strong>
+        <pre><code>docker compose ps
+docker compose logs --tail 20 app</code></pre>
+        <p>Beklenen: <code class="inline">app</code> ve <code class="inline">db</code> ikisi de <code class="inline">(healthy)</code>.</p>
+      </li>
+
+      <li>
+        <strong>Tarayıcıda aç</strong>
+        <pre><code>http://localhost:8080</code></pre>
+        <p>İlk açılışta <strong>İlk Yönetici Kurulumu</strong> ekranı gelir. Kullanıcı adı ve şifre belirle.</p>
+      </li>
+    </ol>
+
+    <h3>Günlük komutlar</h3>
+    <table>
+      <thead><tr><th>Komut</th><th>İş</th></tr></thead>
+      <tbody>
+        <tr><td><code class="inline">docker compose up -d</code></td><td>Başlat</td></tr>
+        <tr><td><code class="inline">docker compose down</code></td><td>Durdur — <strong>veri korunur</strong></td></tr>
+        <tr><td><code class="inline">docker compose restart app</code></td><td>Uygulamayı yeniden başlat</td></tr>
+        <tr><td><code class="inline">docker compose ps</code></td><td>Durum</td></tr>
+        <tr><td><code class="inline">docker compose logs -f app</code></td><td>Canlı log (Ctrl+C ile çık)</td></tr>
+        <tr><td><code class="inline">docker compose down -v</code></td><td><span style="color:var(--danger);font-weight:600">Veriyi de siler!</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="ok">
+      <strong>Doğrulandı:</strong> Bu kurulum test edildi —
+      <code class="inline">{"status":"ok","database":"ok"}</code>, migration otomatik çalıştı,
+      kurulum ekranı açıldı.
+    </div>
+
+    <div class="note">
+      <strong>Güvenlik:</strong> İmaja <strong>gerçek <code class="inline">.env</code> girmez</strong>.
+      <code class="inline">.dockerignore</code> tüm <code class="inline">.env</code> dosyalarını hariç tutar;
+      yalnızca şablonlar girer. Doğrulamak için:<br>
+      <code class="inline">docker run --rm leocontrolweb-app sh -c "find /app -name '.env'"</code>
+      → boş dönmeli.
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="docker-sirket">
+    <h2><span class="num">3</span> Şirket bilgisayarı — Docker kurulumu</h2>
+    <p class="lead">Sıfırdan kurulum. Önce uygunluk kontrolü yapılır.</p>
+
+    <h3>3.1 Uygunluk kontrolü</h3>
+    <p>Şirket bilgisayarında <strong>yönetici PowerShell</strong> aç ve çalıştır:</p>
+    <pre><code>systeminfo | Select-String "Hyper-V", "Virtualization"</code></pre>
+    <p>Şunları görmelisin:</p>
+    <pre><code>Hyper-V Requirements:  VM Monitor Mode Extensions: Yes
+                       Virtualization Enabled In Firmware: Yes</code></pre>
+    <div class="danger">
+      <strong>“Virtualization Enabled In Firmware: No”</strong> görüyorsan Docker çalışmaz.
+      BIOS'tan VT-x / AMD-V açılmalı (IT desteği gerekebilir). Açılamıyorsa <a href="#manuel-sirket">§4 Manuel kuruluma</a> geç.
+    </div>
+
+    <h3>3.2 Docker Desktop kurulumu</h3>
+    <ol class="steps">
+      <li>
+        <strong>İndir</strong>
+        <p><code class="inline">https://www.docker.com/products/docker-desktop/</code> → Windows sürümünü indir.</p>
+        <div class="note">
+          <small><strong>Lisans notu:</strong> Docker Desktop, 250+ çalışanı veya 10M$+ cirosu olan
+          şirketlerde ücretli abonelik gerektirir. Fabrika ölçeğinde genellikle ücretsiz kapsamda
+          olsa da IT/yonetimden teyit alınması önerilir.</small>
+        </div>
+      </li>
+      <li>
+        <strong>Kur</strong>
+        <p>Kurulumda <strong>“Use WSL 2 instead of Hyper-V”</strong> seçeneğini işaretli bırak.
+        Kurulum sonrası bilgisayarı yeniden başlat.</p>
+      </li>
+      <li>
+        <strong>Docker Desktop'ı aç</strong>
+        <p>İlk açılışta lisans sözleşmesini kabul et. “Skip tutorial” seçebilirsin.</p>
+        <pre><code>docker info --format '{{.ServerVersion}}'</code></pre>
+        <small>Sürüm dönerse hazır.</small>
+      </li>
+    </ol>
+
+    <h3>3.3 Projeyi kopyala</h3>
+    <p>Eski bilgisayardan <strong>şu klasörleri</strong> kopyala (USB / ağ paylaşımı):</p>
+    <pre><code>LeoControlWeb\
+├── backend\                (kaynak kod — .venv HARİÇ)
+├── frontend\dist\          (hazır build)
+├── frontend\package.json
+├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
+├── .env.docker.example
+├── scripts\
+└── docs\</code></pre>
+
+    <div class="danger">
+      <strong>Kopyalama:</strong>
+      <code class="inline">backend\.venv</code> ve <code class="inline">frontend\node_modules</code>
+      klasörlerini <strong>kopyalama</strong> — Windows yolları gömülü olduğu için çalışmaz, gereksiz yer kaplar.
+      <code class="inline">backend\.env</code> dosyasını da kopyalama (yeni makinede yeniden oluşturulacak).
+    </div>
+
+    <h3>3.3.1 Veritabanlari (manuel kurulum icin)</h3>
+    <p>Uc ayri veritabani kullanilir. pytest yalnizca <code class="inline">leocontrol_pytest</code>
+    uzerinde calisir; digerlerine asla dokunmaz.</p>
+    <table>
+      <thead><tr><th>Veritabani</th><th>Kullanan</th></tr></thead>
+      <tbody>
+        <tr><td><code class="inline">leocontrol</code></td><td>Ana uygulama (gercek kullanim)</td></tr>
+        <tr><td><code class="inline">leocontrol_test</code></td><td>Demo sunucusu (8013)</td></tr>
+        <tr><td><code class="inline">leocontrol_pytest</code></td><td>Yalnizca otomatik testler</td></tr>
+      </tbody>
+    </table>
+    <div class="warn">
+      <strong>Guvenlik kilidi:</strong> pytest baska bir veritabanina yonlendirilirse
+      <code class="inline">RuntimeError</code> ile durur. Ana veya demo verisi silinemez.
+    </div>
+
+    <h3>3.4 Kurulum</h3>
+    <ol class="steps">
+      <li>
+        <strong>Ortam dosyası</strong>
+        <pre><code>cd C:\LeoControlWeb
+Copy-Item .env.docker.example .env
+notepad .env</code></pre>
+        <p>Doldur:</p>
+        <pre><code>APP_PORT=8000
+POSTGRES_PASSWORD=&lt;guclu-sifre&gt;
+SECRET_KEY=&lt;rastgele-48-karakter&gt;</code></pre>
+        <small>8000 doluysa <code class="inline">APP_PORT=8080</code> yap.</small>
+      </li>
+      <li>
+        <strong>Derle ve başlat</strong>
+        <pre><code>docker compose up -d --build</code></pre>
+      </li>
+      <li>
+        <strong>Doğrula</strong>
+        <pre><code>docker compose ps
+curl http://localhost:8000/api/health</code></pre>
+        <p>Beklenen: <code class="inline">{"status":"ok","database":"ok"}</code></p>
+      </li>
+      <li>
+        <strong>İlk yöneticiyi oluştur</strong>
+        <p>Tarayıcıda <code class="inline">http://localhost:8000</code> → kurulum sihirbazı.</p>
+        <div class="tip">
+          <strong>Güvenlik:</strong> Varsayılan şifre yoktur. İlk yöneticiyi siz belirlersiniz.
+        </div>
+      </li>
+    </ol>
+
+    <h3>3.5 Bilgisayar açılınca otomatik başlasın</h3>
+    <p>Docker Desktop ayarlarında:</p>
+    <p><strong>Settings → General → “Start Docker Desktop when you sign in to your computer”</strong> işaretle.</p>
+    <p>Container'lar <code class="inline">restart: unless-stopped</code> ile tanımlı olduğu için Docker açılınca kendiliğinden başlar.</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="manuel-sirket">
+    <h2><span class="num">4</span> Şirket bilgisayarı — Manuel kurulum</h2>
+    <p class="lead">Docker kurulamıyorsa. Python + PostgreSQL doğrudan kurulur.</p>
+
+    <h3>4.1 Gereksinimler</h3>
+    <table>
+      <thead><tr><th>Yazılım</th><th>Sürüm</th><th>Not</th></tr></thead>
+      <tbody>
+        <tr><td>Python</td><td><strong>3.14.x</strong></td><td>Kurulumda “Add python.exe to PATH” işaretle</td></tr>
+        <tr><td>PostgreSQL</td><td><strong>18.x</strong></td><td>Kurulumda şifre belirle, not al</td></tr>
+      </tbody>
+    </table>
+    <div class="warn">
+      <strong>Sürüm önemli:</strong> Python 3.14 dışındaki sürümlerde bazı paketler derlenemeyebilir.
+      PostgreSQL 18 kullanılmalı (migration dosyaları bu sürüme göre yazıldı).
+    </div>
+
+    <h3>4.2 Veritabanı oluşturma</h3>
+    <p>PostgreSQL kurulduktan sonra, <strong>yönetici PowerShell</strong>:</p>
+    <pre><code>&amp; 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -U postgres -h 127.0.0.1</code></pre>
+    <p><code class="inline">postgres</code> şifresini gir, sonra:</p>
+    <pre><code>CREATE ROLE leocontrol LOGIN PASSWORD 'BURAYA_GUCLU_SIFRE';
+CREATE DATABASE leocontrol OWNER leocontrol ENCODING 'UTF8';
+CREATE DATABASE leocontrol_test OWNER leocontrol ENCODING 'UTF8';
+\q</code></pre>
+    <small><code class="inline">leocontrol_test</code> yalnızca otomatik testler içindir.</small>
+
+    <h3>4.3 Projeyi kopyala</h3>
+    <p>§3.3'teki gibi kopyala: <code class="inline">backend</code> (venv hariç), <code class="inline">frontend\dist</code>,
+    <code class="inline">frontend\package.json</code>, <code class="inline">scripts</code>, <code class="inline">docs</code>.</p>
+
+    <h3>4.4 Ortam dosyası</h3>
+    <pre><code>cd C:\LeoControlWeb\backend
+Copy-Item .env.example .env
+notepad .env</code></pre>
+    <p>Doldur:</p>
+    <pre><code>ENVIRONMENT=production
+DATABASE_URL=postgresql+psycopg://leocontrol:SIFRENIZ@127.0.0.1:5432/leocontrol
+TEST_DATABASE_URL=postgresql+psycopg://leocontrol:SIFRENIZ@127.0.0.1:5432/leocontrol_test
+SECRET_KEY=&lt;rastgele-48-karakter&gt;
+DEBUG=false
+API_DOCS_ENABLED=false</code></pre>
+    <div class="warn">
+      <strong>Dikkat:</strong> Manuel kurulumda veritabanı adresi <code class="inline">127.0.0.1</code>'dir.
+      Docker'da ise <code class="inline">db</code> yazılır. Karıştırmayın.
+    </div>
+
+    <h3>4.5 Kurulum scripti</h3>
+    <p>Bu script sanal ortamı kurar, bağımlılıkları yükler, migration'ı uygular ve frontend'i derler:</p>
+    <pre><code>cd C:\LeoControlWeb
+.\scripts\setup.ps1</code></pre>
+    <small>İlk çalıştırmada 3–5 dakika sürebilir.</small>
+
+    <h3>4.6 Başlat</h3>
+    <pre><code>.\scripts\start.ps1</code></pre>
+    <p>Script yerel IP'yi de yazar:</p>
+    <pre><code>Sunucu başlatılıyor: http://192.168.1.66:8000</code></pre>
+    <p>Tarayıcıda aç → kurulum sihirbazı → ilk yönetici.</p>
+
+    <h3>4.7 Elle çalıştırma (script kullanmadan)</h3>
+    <pre><code>cd C:\LeoControlWeb\backend
+
+# Migration
+.\.venv\Scripts\python.exe -m alembic upgrade head
+
+# Sunucu
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000</code></pre>
+
+    <h3>4.8 Test</h3>
+    <div class="note">
+      <strong>Once pytest veritabani:</strong>
+      <code class="inline">.\scripts\create-pytest-db.ps1</code> (yonetici PowerShell,
+      postgres superuser sifresini sorar). Bu veritabani yoksa entegrasyon testleri atlanir.
+    </div>
+    <pre><code>cd C:\LeoControlWeb\backend
+.\.venv\Scripts\python.exe -m pytest tests -q</code></pre>
+    <p>Beklenen: <strong>44 passed</strong>. Testler <code class="inline">leocontrol_test</code> veritabanını kullanır, ana veriye dokunmaz.</p>
+  </section>
+
+  <!-- 5 -->
+  <section id="veri-tasima">
+    <h2><span class="num">5</span> Mevcut veriyi taşıma</h2>
+    <p class="lead">Bu bilgisayardaki gerçek verileri şirket bilgisayarına aktarma.</p>
+
+    <div class="warn">
+      <strong>Önce yedek al.</strong> Geri yükleme mevcut veritabanını <strong>siler</strong>.
+      Hedef bilgisayarda henüz veri yoksa sorun değil, ama yine de dikkatli ol.
+    </div>
+
+    <h3>5.1 Eski bilgisayarda yedek al</h3>
+    <p><strong>Manuel kurulumdan:</strong></p>
+    <pre><code>cd C:\Users\LENOVO\Documents\Varsayılan Proje\LeoControlWeb
+.\scripts\backup.ps1</code></pre>
+    <p><strong>Docker'dan:</strong></p>
+    <pre><code>cd LeoControlWeb
+.\scripts\docker-backup.ps1</code></pre>
+    <p>Çıktı: <code class="inline">backups\leocontrol_YYYY-MM-DD_HHmm.dump</code></p>
+
+    <h3>5.2 Dosyayı taşı</h3>
+    <p>Dump dosyasını yeni bilgisayarda <code class="inline">LeoControlWeb\backups\</code> klasörüne kopyala.</p>
+
+    <h3>5.3 Yeni bilgisayarda geri yükle</h3>
+    <p><strong>Docker:</strong></p>
+    <pre><code>.\scripts\docker-restore.ps1 -Dump "backups\leocontrol_2026-11-28_1400.dump"</code></pre>
+    <p><strong>Manuel:</strong></p>
+    <pre><code>&amp; 'C:\Program Files\PostgreSQL\18\bin\pg_restore.exe' `
+  -h 127.0.0.1 -U leocontrol -d leocontrol --clean --if-exists `
+  "backups\leocontrol_2026-11-28_1400.dump"</code></pre>
+
+    <h3>5.4 Doğrula</h3>
+    <pre><code>docker compose exec db psql -U leocontrol -d leocontrol -c "select username, role from users;"</code></pre>
+    <p>Kullanıcılar listelenmeli. Tarayıcıdan giriş yap ve eski şifrenle gir.</p>
+
+    <div class="ok">
+      <strong>Yedek testi:</strong> Bu akış doğrulandı — dump alındı, geri yüklendi,
+      6 tablo ve <code class="inline">alembic_version</code> doğru geldi.
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="lan">
+    <h2><span class="num">6</span> Yerel ağa açma</h2>
+    <p class="lead">Diğer bilgisayarların ve telefonların bağlanabilmesi için.</p>
+
+    <div class="danger">
+      <strong>Bu adım atlanırsa diğer bilgisayarlar bağlanamaz.</strong>
+      Windows güvenlik duvarı varsayılan olarak bağlantıyı engeller.
+    </div>
+
+    <h3>6.1 Güvenlik duvarı kuralı</h3>
+    <p><strong>Yönetici PowerShell</strong>'de:</p>
+    <pre><code>cd C:\LeoControlWeb
+.\scripts\open-firewall.ps1</code></pre>
+    <p>Script şunları yapar:</p>
+    <ul>
+      <li>Portu <strong>yalnızca yerel alt ağa</strong> açar (<code class="inline">LocalSubnet</code>)</li>
+      <li>Ağ profili “Public” olsa bile çalışır</li>
+      <li>Kullanılacak adresi ekrana yazar</li>
+      <li>İnternete açmaz</li>
+    </ul>
+    <p><strong>Docker kullanıyorsan port değişebilir:</strong> <code class="inline">APP_PORT</code> 8080 ise
+    kuralı elle ekle:</p>
+    <pre><code>New-NetFirewallRule -DisplayName "LeoControl 8080" -Direction Inbound `
+  -Protocol TCP -LocalPort 8080 -Action Allow -Profile Any -RemoteAddress LocalSubnet</code></pre>
+
+    <h3>6.2 Sabit IP (önerilir)</h3>
+    <p>Sunucu bilgisayarın IP'si değişirse adres de değişir. Sabitlemek için:</p>
+    <pre><code>Get-NetIPAddress -AddressFamily IPv4 |
+  Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" }</code></pre>
+    <p>Çıkan IP'yi modem arayüzünde <strong>DHCP rezervasyonu</strong> olarak tanımla
+    (veya Windows'ta statik IP ver).</p>
+
+    <h3>6.3 Test</h3>
+    <p>Telefon veya başka bilgisayardan (aynı Wi-Fi):</p>
+    <pre><code>http://192.168.1.66:8000</code></pre>
+    <table>
+      <thead><tr><th>Belirti</th><th>Sebep</th></tr></thead>
+      <tbody>
+        <tr><td>Sayfa açılmıyor</td><td>Güvenlik duvarı kuralı yok → §6.1</td></tr>
+        <tr><td>Farklı Wi-Fi ağı</td><td>Misafir ağı kullanılıyor → ana ağa geç</td></tr>
+        <tr><td>Telefon hücresel veride</td><td>Wi-Fi'yi kullanmıyor → hücresel veriyi kapat</td></tr>
+        <tr><td>IP değişmiş</td><td>Modem yeniden başladı → §6.2</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 7 -->
+  <section id="yedek">
+    <h2><span class="num">7</span> Yedekleme ve geri yükleme</h2>
+
+    <h3>7.1 Elle yedek</h3>
+    <p><strong>Manuel kurulum:</strong> <code class="inline">.\scripts\backup.ps1</code></p>
+    <p><strong>Docker:</strong> <code class="inline">.\scripts\docker-backup.ps1</code></p>
+    <p>30 günden eski yedekler otomatik silinir.</p>
+
+    <h3>7.2 Otomatik günlük yedek</h3>
+    <p><strong>Yönetici PowerShell:</strong></p>
+    <pre><code>cd C:\LeoControlWeb
+.\scripts\install-backup-task.ps1</code></pre>
+    <p>Her gün 18:00'de çalışır. Bilgisayar kapalıysa sonraki açılışta telafi eder.</p>
+    <div class="note">
+      <small><strong>Docker kullanıyorsan:</strong> Script varsayılan olarak <code class="inline">backup.ps1</code>'i
+      çağırır. Görev Zamanlayıcı'da komutu <code class="inline">docker-backup.ps1</code> olarak değiştir.</small>
+    </div>
+
+    <h3>7.3 Geri yükleme</h3>
+    <p><strong>Docker:</strong></p>
+    <pre><code>.\scripts\docker-restore.ps1 -Dump "backups\leocontrol_....dump"</code></pre>
+    <p><strong>Manuel:</strong></p>
+    <pre><code>&amp; 'C:\Program Files\PostgreSQL\18\bin\pg_restore.exe' `
+  -h 127.0.0.1 -U leocontrol -d leocontrol --clean --if-exists `
+  "backups\leocontrol_....dump"</code></pre>
+
+    <h3>7.4 Yedeği başka yere kopyala</h3>
+    <div class="tip">
+      <strong>Öneri:</strong> <code class="inline">backups</code> klasörünü haftada bir USB'ye veya
+      şirket ağ sürücüsüne kopyala. Aynı diskteki yedek, disk arızasına karşı korumaz.
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section id="sorun">
+    <h2><span class="num">8</span> Sorun giderme</h2>
+
+    <h3>Docker</h3>
+    <table>
+      <thead><tr><th>Hata</th><th>Çözüm</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code class="inline">port is already allocated</code></td>
+          <td>Port dolu. <code class="inline">.env</code> içinde <code class="inline">APP_PORT=8080</code> yap → <code class="inline">docker compose up -d</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline">POSTGRES_PASSWORD tanimli degil</code></td>
+          <td><code class="inline">.env</code> yok veya eksik. <code class="inline">Copy-Item .env.docker.example .env</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline">dependency failed to start: db is unhealthy</code></td>
+          <td>Eski volume kalmış. <code class="inline">docker compose down -v</code> <span style="color:var(--danger)">(veri silinir)</span></td>
+        </tr>
+        <tr>
+          <td>Uygulama açılıyor, sayfa boş</td>
+          <td><code class="inline">frontend/dist</code> yok. <code class="inline">cd frontend; npm run build</code> → <code class="inline">docker compose up -d --build</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline">docker: command not found</code></td>
+          <td>Docker Desktop açık değil. Başlat menüsünden aç, balina simgesi sabitlenince bekle.</td>
+        </tr>
+        <tr>
+          <td>Container sürekli yeniden başlıyor</td>
+          <td><code class="inline">docker compose logs db</code> ve <code class="inline">docker compose logs app</code> incele</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Manuel</h3>
+    <table>
+      <thead><tr><th>Hata</th><th>Çözüm</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code class="inline">psql: command not found</code></td>
+          <td>PostgreSQL bin klasörünü PATH'e ekle veya tam yol kullan:
+          <code class="inline">C:\Program Files\PostgreSQL\18\bin\psql.exe</code></td>
+        </tr>
+        <tr>
+          <td><code class="inline">password authentication failed</code></td>
+          <td><code class="inline">backend\.env</code> içindeki şifre ile PostgreSQL şifresi aynı olmalı</td>
+        </tr>
+        <tr>
+          <td><code class="inline">ModuleNotFoundError: app</code></td>
+          <td>Yanlış klasörde çalıştırılıyor. <code class="inline">cd backend</code> sonra komutu çalıştır</td>
+        </tr>
+        <tr>
+          <td><code class="inline">pip install</code> derleme hatası</td>
+          <td>Python 3.14 kullanıldığından emin ol: <code class="inline">python --version</code></td>
+        </tr>
+        <tr>
+          <td>Migration hatası</td>
+          <td><code class="inline">.\.venv\Scripts\python.exe -m alembic current</code> ile durumu gör.
+          <code class="inline">alembic_history</code> tutarsızsa: <code class="inline">alembic stamp head</code> (dikkatli)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Genel</h3>
+    <table>
+      <thead><tr><th>Belirti</th><th>Çözüm</th></tr></thead>
+      <tbody>
+        <tr><td>“Sunucuya ulaşılamadı”</td><td>Sunucu çalışıyor mu? Konsol penceresi açık olmalı</td></tr>
+        <tr><td>Diğer bilgisayarlar bağlanamıyor</td><td>Güvenlik duvarı → §6.1</td></tr>
+        <tr><td>Giriş yapılamıyor</td><td>Kullanıcı adı/şifre hatalı. 5 hatalı denemeden sonra 1 dk bekle</td></tr>
+        <tr><td>WhatsApp açılmıyor</td><td>Tarayıcı açılır pencereyi engelliyor. Mesaj panoda, elle yapıştır</td></tr>
+        <tr><td>Panoya kopyalanmıyor</td><td>LAN adresinde tarayıcı kısıtlar. Uygulama “elle kopyala” alanı gösterir</td></tr>
+        <tr><td>Panel ekrana sığmıyor</td><td><code class="inline">Ctrl+0</code> ile yakınlaştırmayı sıfırla</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Loglar</h3>
+    <table>
+      <thead><tr><th>Yol</th><th>İçerik</th></tr></thead>
+      <tbody>
+        <tr><td><code class="inline">logs\app.log</code></td><td>Uygulama logları (hem Docker hem manuel)</td></tr>
+        <tr><td><code class="inline">docker compose logs app</code></td><td>Container logları</td></tr>
+        <tr><td><code class="inline">docker compose logs db</code></td><td>Veritabanı logları</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 9 -->
+  <section id="kontrol">
+    <h2><span class="num">9</span> Teslim öncesi kontrol listesi</h2>
+    <p class="lead">Kurulumu bitirdikten sonra tek tek işaretle.</p>
+
+    <table>
+      <thead><tr><th style="width:34px">✓</th><th>Kontrol</th><th>Nasıl</th></tr></thead>
+      <tbody>
+        <tr><td>☐</td><td>Sunucu çalışıyor</td><td><code class="inline">docker compose ps</code> veya <code class="inline">start.ps1</code></td></tr>
+        <tr><td>☐</td><td>Sağlık kontrolü</td><td><code class="inline">/api/health</code> → <code class="inline">{"status":"ok"}</code></td></tr>
+        <tr><td>☐</td><td>İlk yönetici oluşturuldu</td><td>Kurulum sihirbazı tamamlandı</td></tr>
+        <tr><td>☐</td><td>Giriş yapılabiliyor</td><td>Kullanıcı adı + şifre</td></tr>
+        <tr><td>☐</td><td>Misafir girişi çalışıyor</td><td>Misafir kartına tıkla → yeşil tema</td></tr>
+        <tr><td>☐</td><td>Üretim kaydı eklenebiliyor</td><td>+ Ekle → kaydet</td></tr>
+        <tr><td>☐</td><td>Tamamlama çalışıyor</td><td>Checkbox → Bitmişler'e geçiş</td></tr>
+        <tr><td>☐</td><td>Raporlar açılıyor</td><td>Üst bar → Raporlar</td></tr>
+        <tr><td>☐</td><td>Hareketler kaydediliyor</td><td>Giriş yap → kartta görünür</td></tr>
+        <tr><td>☐</td><td>Güvenlik duvarı kuralı</td><td><code class="inline">open-firewall.ps1</code> çalıştırıldı</td></tr>
+        <tr><td>☐</td><td>Başka cihazdan erişim</td><td>Telefon → <code class="inline">http://&lt;IP&gt;:&lt;port&gt;</code></td></tr>
+        <tr><td>☐</td><td>Yedek alındı</td><td><code class="inline">backups\*.dump</code> dosyası var</td></tr>
+        <tr><td>☐</td><td>Otomatik yedek kuruldu</td><td><code class="inline">install-backup-task.ps1</code></td></tr>
+        <tr><td>☐</td><td>Footer görünüyor</td><td>Sayfa altında "© 2026 LeoControl | Developed by 1TurkishHuman"</td></tr>
+        <tr><td>☐</td><td>WhatsApp mesajı düzenlenebiliyor</td><td>Gönder → metni değiştir → kopyala</td></tr>
+        <tr><td>☐</td><td>Sabit IP ayarlandı</td><td>Modemde DHCP rezervasyonu</td></tr>
+        <tr><td>☐</td><td>Docker açılışta başlıyor</td><td>Settings → Start on sign in</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Sistem bilgileri (doldur)</h3>
+    <table>
+      <tbody>
+        <tr><th style="width:220px">Sunucu bilgisayar adı</th><td>&nbsp;</td></tr>
+        <tr><th>Sunucu IP adresi</th><td>&nbsp;</td></tr>
+        <tr><th>Port</th><td>&nbsp;</td></tr>
+        <tr><th>Kurulum yöntemi</th><td>☐ Docker &nbsp;&nbsp; ☐ Manuel</td></tr>
+        <tr><th>Veritabanı şifresi</th><td><small>(güvenli yerde sakla, buraya yazma)</small></td></tr>
+        <tr><th>İlk yönetici kullanıcı adı</th><td>&nbsp;</td></tr>
+        <tr><th>Kurulum tarihi</th><td>&nbsp;</td></tr>
+        <tr><th>Kurulumu yapan</th><td>&nbsp;</td></tr>
+      </tbody>
+    </table>
+
+    <div class="ok">
+      <strong>Tebrikler.</strong> Bu liste tamamlandıysa sistem fabrikada kullanıma hazır.
+      Sorun çıkarsa §8'e bak veya <code class="inline">docs/</code> altındaki diğer kılavuzları incele.
+    </div>
+  </section>
+
+  <footer class="doc">
+    Leo Control · Fabrika Üretim Takip Sistemi · Kurulum Kılavuzu<br>
+    Ayrıntılı dokümanlar: <code class="inline">docs/SETUP.md</code> (manuel),
+    <code class="inline">docs/DOCKER.md</code> (Docker),
+    <code class="inline">docs/ARCHITECTURE.md</code> (mimari)
+  </footer>
+
+</div>
+</body>
+</html>

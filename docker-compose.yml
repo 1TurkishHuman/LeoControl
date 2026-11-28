@@ -1,0 +1,77 @@
+# ---------------------------------------------------------------------------
+# LeoControlWeb — Docker Compose
+#
+# Kullanım:
+#   docker compose up -d --build
+#   docker compose logs -f app
+#   docker compose down
+#
+# Veriler "pgdata" adlı kalıcı volume'da tutulur; container silinse de korunur.
+# ---------------------------------------------------------------------------
+
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: leocontrol-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-leocontrol}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin}
+      POSTGRES_DB: ${POSTGRES_DB:-leocontrol}
+      TZ: Europe/Istanbul
+      PGTZ: Europe/Istanbul
+    volumes:
+      # PostgreSQL 18+: tek mount /var/lib/postgresql altına yapılır,
+      # veri otomatik olarak major-version alt klasöründe tutulur.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-leocontrol} -d ${POSTGRES_DB:-leocontrol}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    # Veritabanı dışarıya AÇILMAZ; yalnızca app container'ı erişir.
+    # Yönetim aracıyla bağlanmak isterseniz aşağıdaki satırı açın:
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: leocontrol-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-leocontrol}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-leocontrol}
+      TEST_DATABASE_URL: ""
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY tanimli degil - .env dosyasina ekleyin}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      HOST: 0.0.0.0
+      PORT: 8000
+      DEBUG: "false"
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      COOKIE_SECURE: "false"
+      CORS_ORIGINS: ""
+      TIMEZONE: Europe/Istanbul
+      LOGIN_SHOW_USER_LIST: "true"
+      LOG_DIR: /app/logs
+      LOG_LEVEL: INFO
+    ports:
+      # Disaridan erisilecek port. 8000 doluysa .env icinde APP_PORT=8080 yapin.
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - ./logs:/app/logs
+      - ./backups:/app/backups
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  pgdata:
+    name: leocontrol-pgdata

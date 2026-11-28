@@ -1,0 +1,57 @@
+# ---------------------------------------------------------------------------
+# Docker imajina girmemesi gerekenler
+# ---------------------------------------------------------------------------
+
+# --- Gizli yapilandirma (ASLA imaja girmemeli) ---
+.env
+.env.*
+!.env.example
+!.env.docker.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# --- Bagimliliklar / sanal ortam ---
+node_modules
+**/node_modules
+backend/.venv
+**/.venv
+venv
+
+# --- Python artefaktlari ---
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+
+# --- Frontend kaynak (imaja sadece dist girer) ---
+frontend/src
+frontend/public
+frontend/node_modules
+
+# --- Dokumantasyon ve yardimci scriptler ---
+docs
+scripts
+README.md
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+.env.docker.example
+
+# --- Yedek / log ---
+backups/*.dump
+backups/*.sql
+logs/*.log
+
+# --- Test dosyalari (imaja girmesin) ---
+backend/tests
+backend/scripts
+**/test_*
+**/conftest.py
+
+# --- Editor ---
+.vscode
+.idea
+.DS_Store
+Thumbs.db
